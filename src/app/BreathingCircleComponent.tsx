@@ -37,7 +37,7 @@ export default function BreathingCircleComponent() {
                 })),
                 //expand for 4 seconds:
                 withTiming(3,{duration: 4000}, () => {
-                    scheduleOnRN(updateCircle, "Hold")
+                    scheduleOnRN(updateCircle, "Hold Breath")
                 }),
                 //pause for 4 seconds:
                 withDelay(4000, withTiming(3, {duration: 0}, () => {
@@ -45,7 +45,7 @@ export default function BreathingCircleComponent() {
                 })),
                 //shrink for 4 seconds:
                 withTiming(2,{duration: 4000}, () => {
-                    scheduleOnRN(updateCircle, "Hold")
+                    scheduleOnRN(updateCircle, "Hold Empty")
                 })
             ),
             -1,
