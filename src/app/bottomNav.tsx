@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
 import { router, usePathname } from 'expo-router';
 
-type TabType = 'games' | 'home' | 'relax' | null;
+type TabType = 'games' | 'home' | 'relax' | 'profile' | null;
 
 interface BottomNavProps {
   currentTab?: TabType;
@@ -25,6 +25,8 @@ export default function BottomNav({ currentTab }: BottomNavProps = {}) {
       : pathname === '/home'
       ? 'home'
       : pathname === '/music-selection' || pathname?.startsWith('/meditation')
+      ? 'relax'
+      : pathname === '/profile-page' || pathname?.startsWith('/profile')
       ? 'relax'
       : null
   );
@@ -99,6 +101,27 @@ export default function BottomNav({ currentTab }: BottomNavProps = {}) {
           ]}
         >
           Relax
+        </Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={styles.navItem}
+        activeOpacity={0.7}
+        onPress={() => {
+          router.push('/profile-page');
+        }}
+      >
+        <Ionicons
+          name={activeTab === 'profile' ? 'person-circle' : 'person-circle-outline'}
+          size={27}
+          color={activeTab === 'profile' ? '#7D9A63' : '#2D3B24'}
+        />
+        <Text
+          style={[
+            styles.navLabel,
+            activeTab === 'relax' && styles.navLabelActive,
+          ]}
+        >
+          Profile
         </Text>
       </TouchableOpacity>
     </View>
