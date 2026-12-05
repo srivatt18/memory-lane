@@ -2,14 +2,37 @@ import {
   StyleSheet,
   Text,
   View,
-  ScrollView
+  ScrollView,
+  TouchableOpacity,
+  Switch,
+  TextInput
 } from 'react-native';
+import { useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import BottomNav from './bottomNav';
+import { OnboardingData } from '@/types/auth';
+import { useAuth } from '@/context/AuthContext';
 
 export default function MusicSelectionScreen() {
   const insets = useSafeAreaInsets();
+  const { profile } = useAuth();
+  const [formData, setFormData] = useState<OnboardingData>({
+      fullName: profile?.fullName || '',
+      email: profile?.email || '',
+      password: profile?.password || '',
+      ageRange: profile?.ageRange || '50 - 70',
+      cognitiveWellnessRating: profile?.cognitiveWellnessRating ?? 5,
+      stressRating: profile?.stressRating ?? 7,
+      responsibilityRating: profile?.responsibilityRating ?? 8,
+      audioGenres: profile?.audioGenres ?? [],
+      brainGames: profile?.brainGames ?? [],
+      notificationsEnabled: profile?.notificationsEnabled ?? false,
+      reminderHour: profile?.reminderHour || '08',
+      reminderMinute: profile?.reminderMinute || '40',
+      reminderPeriod: profile?.reminderPeriod || 'PM',
+  });
+  const notificationsToggle = () => setFormData((p) => ({ ...p, notificationsEnabled: !p.notificationsEnabled }));
 
   return (
     <View style={styles.screen}>
@@ -34,6 +57,63 @@ export default function MusicSelectionScreen() {
             </View>
           </View>
         </View>
+        {/*TODO: Add fields for other parts of profile to update */}
+        <View style={styles.container}>
+          <Text style={styles.prompt}>Would you like to receive notifications?</Text>
+          <Switch
+            trackColor={{ false: '#767577', true: '#0e59db' }}
+            thumbColor='#eef0ed'
+            ios_backgroundColor='#3e3e3e'
+            onValueChange={notificationsToggle}
+            value={formData.notificationsEnabled}
+          />
+        </View>
+
+        {formData.notificationsEnabled &&
+        <View>
+          <Text style={styles.prompt}>Set a time for your reminder</Text>
+          <View style={styles.timePickerContainer}>
+            {/* Hour */}
+            <TextInput
+              style={styles.timePillInput}
+              value={formData.reminderHour}
+              onChangeText={(val) =>
+                setFormData((p) => ({ ...p, reminderHour: val.slice(0, 2) }))
+              }
+              keyboardType="number-pad"
+              maxLength={2}
+              placeholder="08"
+              placeholderTextColor="#99A294"
+            />
+            <Text style={styles.colonSeparator}>:</Text>
+            {/* Minute */}
+            <TextInput
+              style={styles.timePillInput}
+              value={formData.reminderMinute}
+              onChangeText={(val) =>
+                setFormData((p) => ({ ...p, reminderMinute: val.slice(0, 2) }))
+              }
+              keyboardType="number-pad"
+              maxLength={2}
+              placeholder="40"
+              placeholderTextColor="#99A294"
+            />
+            {/* AM / PM Toggle */}
+            <TouchableOpacity
+              style={styles.periodPill}
+              onPress={() =>
+                setFormData((p) => ({
+                  ...p,
+                  reminderPeriod: p.reminderPeriod === 'AM' ? 'PM' : 'AM',
+                }))
+              }
+              activeOpacity={0.8}
+            >
+              <Text style={styles.periodText}>{formData.reminderPeriod}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>}
+      {/*TODO: Add submission button and a handler above to submit updated data*/}
       </ScrollView>
 
       <BottomNav currentTab="profile" />
@@ -93,11 +173,69 @@ const styles = StyleSheet.create({
     marginTop: 8,
     fontWeight: '400',
   },
-  cardsContainer: {
-    flex: 1,
-    paddingHorizontal: 22,
-    paddingTop: 24,
-    gap: 18,
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: '100%',
+    alignSelf: 'center',
+    marginTop: 20,
+    marginBottom: 20,
+    paddingLeft: 5,
+    paddingRight: 5
+  },
+  prompt: {
+    fontSize: 17,
+    fontWeight: '500',
+    color: '#2E3D27',
+    textAlign: 'center',
+    lineHeight: 24,
+    paddingHorizontal: 12,
+  },
+  timePickerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'center',
-  }
+    gap: 12,
+    marginTop: 20,
+  },
+  timePillInput: {
+    width: 66,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#FFFFFF',
+    textAlign: 'center',
+    fontSize: 17,
+    fontWeight: '600',
+    color: '#314128',
+    borderWidth: 1,
+    borderColor: '#DFE5D8',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.06,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  colonSeparator: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#314128',
+  },
+  periodPill: {
+    width: 66,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#87A46E',
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  periodText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
 });
