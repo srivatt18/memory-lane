@@ -60,8 +60,11 @@ export default function RootLayout() {
               <Stack.Screen name="music-selection" />
               <Stack.Screen name="meditation-start" />
               <Stack.Screen name="meditation-session" />
+              <Stack.Screen name="sudoku-intro" />
               <Stack.Screen name="sudoku" />
+              <Stack.Screen name="wordsearch-intro" />
               <Stack.Screen name="wordsearch" />
+              <Stack.Screen name="crossword-intro" />
               <Stack.Screen name="crossword" />
             </Stack>
           </View>

@@ -157,7 +157,7 @@ export default function SudokuScreen() {
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View style={styles.header}>
-            <TouchableOpacity onPress={() => router.push('/games')} style={styles.backButton} activeOpacity={0.7}>
+            <TouchableOpacity onPress={() => router.back()} style={styles.backButton} activeOpacity={0.7}>
               <Text style={styles.backArrow}>‹</Text>
               <Text style={styles.headerTitle}>Game Selection</Text>
             </TouchableOpacity>
