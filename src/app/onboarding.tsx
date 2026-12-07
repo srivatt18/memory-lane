@@ -37,6 +37,7 @@ const BRAIN_GAMES = [
 ];
 
 const AGE_RANGES = ['Under 30', '30 - 49', '50 - 70', '70+'];
+const SKIPPABLE_STEPS = [3, 4, 5, 6, 7, 8];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -143,6 +144,23 @@ export default function OnboardingScreen() {
       return;
     }
 
+    setStep(step + 1);
+  }
+
+  function handleSkip() {
+    if (step === 3) {
+      setFormData((p) => ({ ...p, ageRange: '' }));
+    } else if (step === 4) {
+      setFormData((p) => ({ ...p, cognitiveWellnessRating: 0 }));
+    } else if (step === 5) {
+      setFormData((p) => ({ ...p, stressRating: 0 }));
+    } else if (step === 6) {
+      setFormData((p) => ({ ...p, responsibilityRating: 0 }));
+    } else if (step === 7) {
+      setFormData((p) => ({ ...p, audioGenres: [] }));
+    } else if (step === 8) {
+      setFormData((p) => ({ ...p, brainGames: [] }));
+    }
     setStep(step + 1);
   }
 
@@ -325,7 +343,12 @@ export default function OnboardingScreen() {
                     );
                   })}
                 </View>
-                <Text style={styles.ratingLabel}>Current: {formData.cognitiveWellnessRating} / 10</Text>
+                <Text style={styles.ratingLabel}>
+                  Current:{' '}
+                  {formData.cognitiveWellnessRating > 0
+                    ? `${formData.cognitiveWellnessRating} / 10`
+                    : 'Skipped'}
+                </Text>
               </View>
             )}
 
@@ -350,7 +373,10 @@ export default function OnboardingScreen() {
                     );
                   })}
                 </View>
-                <Text style={styles.ratingLabel}>Current: {formData.stressRating} / 10</Text>
+                <Text style={styles.ratingLabel}>
+                  Current:{' '}
+                  {formData.stressRating > 0 ? `${formData.stressRating} / 10` : 'Skipped'}
+                </Text>
               </View>
             )}
 
@@ -377,7 +403,12 @@ export default function OnboardingScreen() {
                     );
                   })}
                 </View>
-                <Text style={styles.ratingLabel}>Current: {formData.responsibilityRating} / 10</Text>
+                <Text style={styles.ratingLabel}>
+                  Current:{' '}
+                  {formData.responsibilityRating > 0
+                    ? `${formData.responsibilityRating} / 10`
+                    : 'Skipped'}
+                </Text>
               </View>
             )}
 
@@ -540,7 +571,7 @@ export default function OnboardingScreen() {
                   </Text>
                   <Text style={styles.summaryItem}>
                     <Text style={styles.boldLabel}>Age Range: </Text>
-                    {formData.ageRange}
+                    {formData.ageRange || 'Skipped'}
                   </Text>
                   <Text style={styles.summaryItem}>
                     <Text style={styles.boldLabel}>Relaxation Audio: </Text>
@@ -580,6 +611,17 @@ export default function OnboardingScreen() {
                   </Text>
                 )}
               </TouchableOpacity>
+
+              {SKIPPABLE_STEPS.includes(step) && (
+                <TouchableOpacity
+                  style={styles.skipButton}
+                  onPress={handleSkip}
+                  disabled={isSubmitting}
+                  activeOpacity={0.7}
+                >
+                  <Text style={styles.skipButtonText}>Skip</Text>
+                </TouchableOpacity>
+              )}
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -619,9 +661,9 @@ const styles = StyleSheet.create({
     color: '#34452C',
   },
   stepIndicator: {
-    fontSize: 13,
-    color: '#5B6E4E',
-    fontWeight: '500',
+    fontSize: 16,
+    color: '#3B4C32',
+    fontWeight: '600',
   },
   scrollContent: {
     flexGrow: 1,
@@ -639,11 +681,11 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   stepPrompt: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '500',
     color: '#2E3D27',
     textAlign: 'center',
-    lineHeight: 24,
+    lineHeight: 26,
     paddingHorizontal: 12,
   },
   pillInput: {
@@ -652,7 +694,7 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: 24,
     paddingHorizontal: 20,
-    fontSize: 15,
+    fontSize: 16,
     color: '#263421',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
@@ -672,15 +714,15 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   inlineErrorText: {
-    fontSize: 13,
+    fontSize: 15,
     color: '#B83A3A',
     textAlign: 'center',
     paddingHorizontal: 10,
     fontWeight: '500',
   },
   inlineHelperText: {
-    fontSize: 13,
-    color: '#5A6B50',
+    fontSize: 15,
+    color: '#3E4F35',
     textAlign: 'center',
     paddingHorizontal: 10,
   },
@@ -707,7 +749,7 @@ const styles = StyleSheet.create({
     borderColor: '#738F5C',
   },
   dropdownPillText: {
-    fontSize: 15,
+    fontSize: 16,
     color: '#38472E',
     fontWeight: '500',
   },
@@ -750,8 +792,9 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   ratingLabel: {
-    fontSize: 14,
-    color: '#556847',
+    fontSize: 17,
+    color: '#34452C',
+    fontWeight: '600',
     marginTop: 8,
   },
   cardsGrid: {
@@ -782,7 +825,7 @@ const styles = StyleSheet.create({
     borderColor: '#738F5C',
   },
   cardText: {
-    fontSize: 14,
+    fontSize: 16,
     color: '#314128',
     fontWeight: '500',
     textAlign: 'center',
@@ -883,16 +926,16 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   summaryTitle: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '700',
     color: '#2E3D27',
     marginBottom: 6,
     textAlign: 'center',
   },
   summaryItem: {
-    fontSize: 14,
+    fontSize: 16,
     color: '#425338',
-    lineHeight: 20,
+    lineHeight: 23,
   },
   boldLabel: {
     fontWeight: '600',
@@ -902,6 +945,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 30,
     marginBottom: 10,
+    gap: 12,
+  },
+  skipButton: {
+    backgroundColor: 'rgba(255, 255, 255, 0.92)',
+    height: 46,
+    width: '100%',
+    maxWidth: 320,
+    borderRadius: 23,
+    borderWidth: 1.5,
+    borderColor: '#5B6E4E',
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
+    elevation: 2,
+  },
+  skipButtonText: {
+    color: '#2E3D27',
+    fontSize: 16,
+    fontWeight: '600',
+    letterSpacing: 0.3,
   },
   nextButton: {
     backgroundColor: '#7D9A63',
