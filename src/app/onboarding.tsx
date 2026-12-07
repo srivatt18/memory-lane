@@ -38,10 +38,19 @@ const BRAIN_GAMES = [
 
 const AGE_RANGES = ['Under 30', '30 - 49', '50 - 70', '70+'];
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function isValidEmail(email: string): boolean {
+  return EMAIL_REGEX.test(email.trim());
+}
+
 export default function OnboardingScreen() {
   const { signUpWithOnboarding } = useAuth();
   const [step, setStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [emailTouched, setEmailTouched] = useState(false);
+  const [passwordTouched, setPasswordTouched] = useState(false);
+  const [step2Attempted, setStep2Attempted] = useState(false);
 
   // Form state
   const [formData, setFormData] = useState<OnboardingData>({
@@ -80,6 +89,24 @@ export default function OnboardingScreen() {
     }
   }
 
+  const trimmedEmail = formData.email.trim();
+  const emailError = !trimmedEmail
+    ? 'Please enter your email address.'
+    : !isValidEmail(trimmedEmail)
+    ? 'Please enter a valid email address (e.g., name@example.com).'
+    : null;
+
+  const passwordError = !formData.password
+    ? 'Please enter a password (at least 6 characters).'
+    : formData.password.length < 6
+    ? 'Password must be at least 6 characters.'
+    : null;
+
+  const showEmailError = (emailTouched || step2Attempted) && emailError !== null;
+  const showPasswordError =
+    (passwordTouched || step2Attempted || formData.password.length > 0) &&
+    passwordError !== null;
+
   function handleNext() {
     if (step === 1) {
       if (!formData.fullName.trim()) {
@@ -91,12 +118,8 @@ export default function OnboardingScreen() {
     }
 
     if (step === 2) {
-      if (!formData.email.trim() || !formData.password) {
-        showAlert('Required', 'Please enter both email and password.');
-        return;
-      }
-      if (formData.password.length < 6) {
-        showAlert('Password too short', 'Password must be at least 6 characters.');
+      setStep2Attempted(true);
+      if (emailError || passwordError) {
         return;
       }
       setStep(3);
@@ -218,27 +241,37 @@ export default function OnboardingScreen() {
                 <View style={styles.inputGroup}>
                   <Text style={styles.stepPrompt}>Enter your email:</Text>
                   <TextInput
-                    style={styles.pillInput}
+                    style={[styles.pillInput, showEmailError && styles.pillInputError]}
                     placeholder="abcd1234@go.com"
                     placeholderTextColor="#99A294"
                     value={formData.email}
                     onChangeText={(val) => setFormData((p) => ({ ...p, email: val }))}
+                    onBlur={() => setEmailTouched(true)}
                     autoCapitalize="none"
                     keyboardType="email-address"
                     autoFocus
                   />
+                  {showEmailError && (
+                    <Text style={styles.inlineErrorText}>{emailError}</Text>
+                  )}
                 </View>
 
                 <View style={styles.inputGroup}>
                   <Text style={styles.stepPrompt}>Enter your password:</Text>
                   <TextInput
-                    style={styles.pillInput}
+                    style={[styles.pillInput, showPasswordError && styles.pillInputError]}
                     placeholder="************"
                     placeholderTextColor="#99A294"
                     value={formData.password}
                     onChangeText={(val) => setFormData((p) => ({ ...p, password: val }))}
+                    onBlur={() => setPasswordTouched(true)}
                     secureTextEntry
                   />
+                  {showPasswordError ? (
+                    <Text style={styles.inlineErrorText}>{passwordError}</Text>
+                  ) : (
+                    <Text style={styles.inlineHelperText}>Must be at least 6 characters</Text>
+                  )}
                 </View>
               </View>
             )}
@@ -630,9 +663,26 @@ const styles = StyleSheet.create({
     borderColor: '#DFE5D8',
     textAlign: 'center',
   },
+  pillInputError: {
+    borderColor: '#C94A4A',
+    borderWidth: 1.5,
+  },
   inputGroup: {
     width: '100%',
     gap: 10,
+  },
+  inlineErrorText: {
+    fontSize: 13,
+    color: '#B83A3A',
+    textAlign: 'center',
+    paddingHorizontal: 10,
+    fontWeight: '500',
+  },
+  inlineHelperText: {
+    fontSize: 13,
+    color: '#5A6B50',
+    textAlign: 'center',
+    paddingHorizontal: 10,
   },
   ageRangeGrid: {
     width: '100%',
