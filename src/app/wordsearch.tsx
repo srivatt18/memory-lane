@@ -14,6 +14,8 @@ import { generateWordSearch, WordSearchGrid } from '@/lib/wordsearch';
 
 type CellPos = { row: number; col: number };
 
+const INSTRUCTIONS = 'Tap a letter, then tap the last letter of a word.';
+
 function cellKey(row: number, col: number) {
   return `${row}-${col}`;
 }
@@ -24,7 +26,7 @@ export default function WordSearchScreen() {
   const [foundWords, setFoundWords] = useState<Set<string>>(new Set());
   const [foundCells, setFoundCells] = useState<Set<string>>(new Set());
   const [selectionStart, setSelectionStart] = useState<CellPos | null>(null);
-  const [status, setStatus] = useState('Tap a letter, then tap the last letter of a word.');
+  const [feedback, setFeedback] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,7 +36,7 @@ export default function WordSearchScreen() {
     setSelectionStart(null);
     setFoundWords(new Set());
     setFoundCells(new Set());
-    setStatus('Tap a letter, then tap the last letter of a word.');
+    setFeedback('');
     try {
       const generated = await generateWordSearch();
       setGrid(generated.grid);
@@ -69,7 +71,7 @@ export default function WordSearchScreen() {
     const dCol = col - start.col;
     const isStraightLine = dRow === 0 || dCol === 0 || Math.abs(dRow) === Math.abs(dCol);
     if (!isStraightLine) {
-      setStatus('Select letters in a straight line.');
+      setFeedback('Select letters in a straight line.');
       return;
     }
 
@@ -92,11 +94,11 @@ export default function WordSearchScreen() {
         path.forEach((p) => next.add(cellKey(p.row, p.col)));
         return next;
       });
-      setStatus(
+      setFeedback(
         foundWords.size + 1 === words.length ? 'All words found!' : `Found ${match}!`
       );
     } else {
-      setStatus('try again.');
+      setFeedback('Try again.');
     }
   }
 
@@ -107,7 +109,7 @@ export default function WordSearchScreen() {
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View style={styles.header}>
-            <TouchableOpacity onPress={() => router.push('/games')} style={styles.backButton} activeOpacity={0.7}>
+            <TouchableOpacity onPress={() => router.back()} style={styles.backButton} activeOpacity={0.7}>
               <Text style={styles.backArrow}>‹</Text>
               <Text style={styles.headerTitle}>Game Selection</Text>
             </TouchableOpacity>
@@ -131,7 +133,10 @@ export default function WordSearchScreen() {
 
           {!loading && !error && grid && (
             <>
-              <Text style={styles.statusText}>{status}</Text>
+              <Text style={styles.instructionsText}>{INSTRUCTIONS}</Text>
+              {feedback.length > 0 && (
+                <Text style={styles.feedbackText}>{feedback}</Text>
+              )}
 
               <View style={styles.grid}>
                 {grid.map((row, r) => (
@@ -252,10 +257,18 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: '600',
   },
-  statusText: {
+  instructionsText: {
     fontSize: 18,
     fontWeight: '500',
     color: '#425338',
+    textAlign: 'center',
+    marginBottom: 8,
+    maxWidth: 320,
+  },
+  feedbackText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#556847',
     textAlign: 'center',
     marginBottom: 16,
     maxWidth: 320,

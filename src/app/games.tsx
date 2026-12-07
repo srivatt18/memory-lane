@@ -16,14 +16,14 @@ import BottomNav from './bottomNav';
 interface GameItem {
   id: string;
   name: string;
-  route?: '/sudoku' | '/wordsearch' | '/trivia' | '/crossword';
+  route?: '/sudoku-intro' | '/wordsearch-intro' | '/trivia' | '/crossword-intro';
   available: boolean;
 }
 
 const GAMES: GameItem[] = [
-  { id: 'sudoku', name: 'Sudoku', route: '/sudoku', available: true },
-  { id: 'wordsearch', name: 'Word Search', route: '/wordsearch', available: true },
-  { id: 'crossword', name: 'Crossword', route: '/crossword', available: true },
+  { id: 'sudoku', name: 'Sudoku', route: '/sudoku-intro', available: true },
+  { id: 'wordsearch', name: 'Word Search', route: '/wordsearch-intro', available: true },
+  { id: 'crossword', name: 'Crossword', route: '/crossword-intro', available: true },
   { id: 'trivia', name: 'Trivia', route: '/trivia', available: true},
 ];
 
