@@ -36,7 +36,7 @@ const BRAIN_GAMES = [
   'Vocabulary',
 ];
 
-const AGE_RANGES = ['Under 30', '30 - 49', '50 - 70', '70+'];
+const AGE_RANGES = ['Under 30', '30 - 49', '50 - 70', '70+', 'Prefer not to say'];
 const SKIPPABLE_STEPS = [3, 4, 5, 6, 7, 8];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -150,13 +150,13 @@ export default function OnboardingScreen() {
 
   function handleSkip() {
     if (step === 3) {
-      setFormData((p) => ({ ...p, ageRange: '' }));
+      setFormData((p) => ({ ...p, ageRange: 'Prefer not to say' }));
     } else if (step === 4) {
-      setFormData((p) => ({ ...p, cognitiveWellnessRating: 0 }));
+      setFormData((p) => ({ ...p, cognitiveWellnessRating: 5 }));
     } else if (step === 5) {
-      setFormData((p) => ({ ...p, stressRating: 0 }));
+      setFormData((p) => ({ ...p, stressRating: 5 }));
     } else if (step === 6) {
-      setFormData((p) => ({ ...p, responsibilityRating: 0 }));
+      setFormData((p) => ({ ...p, responsibilityRating: 5 }));
     } else if (step === 7) {
       setFormData((p) => ({ ...p, audioGenres: [] }));
     } else if (step === 8) {

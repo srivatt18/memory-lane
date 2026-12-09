@@ -12,7 +12,7 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signUpWithOnboarding: (data: OnboardingData) => Promise<{ error: Error | null; needsEmailConfirmation?: boolean }>;
   signOut: () => Promise<void>;
-  updateProfile: (data: Partial<UserProfile>) => Promise<void>;
+  updateProfile: (data: Partial<UserProfile>) => Promise<{ error: Error | null }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -149,18 +149,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function signUpWithOnboarding(data: OnboardingData) {
     try {
+      const safeData: OnboardingData = {
+        ...data,
+        fullName: data.fullName.trim(),
+        ageRange: data.ageRange || 'Prefer not to say',
+        cognitiveWellnessRating: data.cognitiveWellnessRating > 0 ? data.cognitiveWellnessRating : 5,
+        stressRating: data.stressRating > 0 ? data.stressRating : 5,
+        responsibilityRating: data.responsibilityRating > 0 ? data.responsibilityRating : 5,
+        audioGenres: data.audioGenres ?? [],
+        brainGames: data.brainGames ?? [],
+      };
       const metadata = {
-        full_name: data.fullName.trim(),
-        age_range: data.ageRange,
-        cognitive_wellness_rating: data.cognitiveWellnessRating,
-        stress_rating: data.stressRating,
-        responsibility_rating: data.responsibilityRating,
-        audio_genres: data.audioGenres,
-        brain_games: data.brainGames,
-        notifications_enabled: data.notificationsEnabled,
-        reminder_hour: data.reminderHour,
-        reminder_minute: data.reminderMinute,
-        reminder_period: data.reminderPeriod,
+        full_name: safeData.fullName,
+        age_range: safeData.ageRange,
+        cognitive_wellness_rating: safeData.cognitiveWellnessRating,
+        stress_rating: safeData.stressRating,
+        responsibility_rating: safeData.responsibilityRating,
+        audio_genres: safeData.audioGenres,
+        brain_games: safeData.brainGames,
+        notifications_enabled: safeData.notificationsEnabled,
+        reminder_hour: safeData.reminderHour,
+        reminder_minute: safeData.reminderMinute,
+        reminder_period: safeData.reminderPeriod,
         onboarding_completed: true,
       };
 
@@ -185,18 +195,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       if (registeredUser) {
         const newProfile: UserProfile = {
-          fullName: data.fullName.trim(),
-          email: data.email.trim(),
-          ageRange: data.ageRange,
-          cognitiveWellnessRating: data.cognitiveWellnessRating,
-          stressRating: data.stressRating,
-          responsibilityRating: data.responsibilityRating,
-          audioGenres: data.audioGenres,
-          brainGames: data.brainGames,
-          notificationsEnabled: data.notificationsEnabled,
-          reminderHour: data.reminderHour,
-          reminderMinute: data.reminderMinute,
-          reminderPeriod: data.reminderPeriod,
+          fullName: safeData.fullName,
+          email: safeData.email.trim(),
+          ageRange: safeData.ageRange,
+          cognitiveWellnessRating: safeData.cognitiveWellnessRating,
+          stressRating: safeData.stressRating,
+          responsibilityRating: safeData.responsibilityRating,
+          audioGenres: safeData.audioGenres,
+          brainGames: safeData.brainGames,
+          notificationsEnabled: safeData.notificationsEnabled,
+          reminderHour: safeData.reminderHour,
+          reminderMinute: safeData.reminderMinute,
+          reminderPeriod: safeData.reminderPeriod,
         };
 
         setProfile(newProfile);
@@ -225,12 +235,55 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  async function updateProfile(partial: Partial<UserProfile>) {
-    if (!profile) return;
-    const updated = { ...profile, ...partial };
-    setProfile(updated);
-    if (user) {
+  async function updateProfile(partial: Partial<UserProfile>): Promise<{ error: Error | null }> {
+    if (!profile || !user) {
+      return { error: new Error('You must be signed in to update your profile.') };
+    }
+
+    const updated: UserProfile = {
+      ...profile,
+      ...partial,
+      fullName: (partial.fullName ?? profile.fullName ?? '').trim(),
+      email: user.email || profile.email || '',
+      ageRange: partial.ageRange ?? profile.ageRange ?? 'Prefer not to say',
+      cognitiveWellnessRating: partial.cognitiveWellnessRating ?? profile.cognitiveWellnessRating ?? 5,
+      stressRating: partial.stressRating ?? profile.stressRating ?? 5,
+      responsibilityRating: partial.responsibilityRating ?? profile.responsibilityRating ?? 5,
+      audioGenres: partial.audioGenres ?? profile.audioGenres ?? [],
+      brainGames: partial.brainGames ?? profile.brainGames ?? [],
+      notificationsEnabled: partial.notificationsEnabled ?? profile.notificationsEnabled ?? false,
+      reminderHour: partial.reminderHour ?? profile.reminderHour ?? '08',
+      reminderMinute: partial.reminderMinute ?? profile.reminderMinute ?? '00',
+      reminderPeriod: partial.reminderPeriod ?? profile.reminderPeriod ?? 'AM',
+    };
+
+    try {
+      const { error } = await supabase.from('profiles').upsert({
+        id: user.id,
+        full_name: updated.fullName,
+        age_range: updated.ageRange,
+        cognitive_wellness_rating: updated.cognitiveWellnessRating,
+        stress_rating: updated.stressRating,
+        responsibility_rating: updated.responsibilityRating,
+        audio_genres: updated.audioGenres,
+        brain_games: updated.brainGames,
+        notifications_enabled: updated.notificationsEnabled,
+        reminder_hour: updated.reminderHour,
+        reminder_minute: updated.reminderMinute,
+        reminder_period: updated.reminderPeriod,
+        onboarding_completed: true,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: 'id' });
+
+      if (error) {
+        return { error: new Error(error.message) };
+      }
+
+      setProfile(updated);
       await AsyncStorage.setItem(`${LOCAL_PROFILE_KEY}_${user.id}`, JSON.stringify(updated));
+      return { error: null };
+    } catch (error) {
+      return { error: error instanceof Error ? error : new Error('Could not save your profile.') };
     }
   }
 
