@@ -1,14 +1,23 @@
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 
-Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
-});
+const DAILY_REMINDER_CHANNEL_ID = 'daily-reminder';
+const DAILY_REMINDER_TITLE = 'Meditation Notification';
+const DAILY_REMINDER_TYPE = 'daily-reminder';
+
+async function clearDailyReminders(): Promise<void> {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  const reminders = scheduled.filter((notification) =>
+    notification.content.data?.type === DAILY_REMINDER_TYPE ||
+    notification.content.title === DAILY_REMINDER_TITLE
+  );
+  await Promise.all(
+    reminders.map((notification) =>
+      Notifications.cancelScheduledNotificationAsync(notification.identifier)
+    )
+  );
+}
 
 function parseTimeTo24Hour(hourStr: string, minuteStr: string, period: 'AM' | 'PM') {
   let hour = parseInt(hourStr, 10) || 8;
@@ -31,6 +40,14 @@ export async function scheduleDailyReminder(
   if (Platform.OS === 'web') return false;
 
   try {
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync(DAILY_REMINDER_CHANNEL_ID, {
+        name: 'Daily reminders',
+        importance: AndroidImportance.MAX,
+        vibrationPattern: [0, 250, 250, 250],
+      });
+    }
+
     const { status: existingStatus } = await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
 
@@ -43,29 +60,21 @@ export async function scheduleDailyReminder(
       return false;
     }
 
-    await Notifications.cancelAllScheduledNotificationsAsync();
-
-    if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync('daily-reminder', {
-        name: 'Meditation Notification',
-        importance: Notifications.AndroidImportance.HIGH,
-      });
-    }
-
     const { hour, minute } = parseTimeTo24Hour(hourStr, minuteStr, period);
 
+    await clearDailyReminders();
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: 'Meditation Notification',
+        title: DAILY_REMINDER_TITLE,
         body: 'You’ve done great work today, take a moment to recharge your brain!',
-        data: { url: '/music-selection' },
+        data: { url: '/music-selection', type: DAILY_REMINDER_TYPE },
         sound: true,
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DAILY,
         hour,
         minute,
-        channelId: Platform.OS === 'android' ? 'daily-reminder' : undefined,
+        channelId: Platform.OS === 'android' ? DAILY_REMINDER_CHANNEL_ID : undefined,
       },
     });
 
@@ -76,12 +85,14 @@ export async function scheduleDailyReminder(
   }
 }
 
-export async function cancelDailyReminder(): Promise<void> {
-  if (Platform.OS === 'web') return;
+export async function cancelDailyReminder(): Promise<boolean> {
+  if (Platform.OS === 'web') return true;
 
   try {
-    await Notifications.cancelAllScheduledNotificationsAsync();
+    await clearDailyReminders();
+    return true;
   } catch (error) {
     console.error('Failed to cancel daily reminder:', error);
+    return false;
   }
 }

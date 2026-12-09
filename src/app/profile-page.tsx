@@ -16,6 +16,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import BottomNav from './bottomNav';
 import { useAuth } from '@/context/AuthContext';
 import { UserProfile } from '@/types/auth';
+import { cancelDailyReminder, scheduleDailyReminder } from '@/lib/dailyReminder';
 
 const AGE_RANGES = ['Under 30', '30 - 49', '50 - 70', '70+', 'Prefer not to say'];
 const AUDIO_GENRES = ['Classical Music', 'Ambient Noise', 'Ocean Waves', 'Lo-Fi Music', 'Binaural Beats', 'Nature Sounds'];
@@ -123,24 +124,44 @@ export default function ProfilePage() {
     }
 
     setIsSaving(true);
-    const { error } = await updateProfile({
-      ...formData,
-      fullName: formData.fullName.trim(),
-      ageRange: formData.ageRange || 'Prefer not to say',
-      cognitiveWellnessRating: formData.cognitiveWellnessRating ?? 5,
-      stressRating: formData.stressRating ?? 5,
-      responsibilityRating: formData.responsibilityRating ?? 5,
-      audioGenres: formData.audioGenres ?? [],
-      brainGames: formData.brainGames ?? [],
-      ...time,
-    });
-    setIsSaving(false);
+    try {
+      const { error } = await updateProfile({
+        ...formData,
+        fullName: formData.fullName.trim(),
+        ageRange: formData.ageRange || 'Prefer not to say',
+        cognitiveWellnessRating: formData.cognitiveWellnessRating ?? 5,
+        stressRating: formData.stressRating ?? 5,
+        responsibilityRating: formData.responsibilityRating ?? 5,
+        audioGenres: formData.audioGenres ?? [],
+        brainGames: formData.brainGames ?? [],
+        ...time,
+      });
 
-    if (error) {
-      showAlert('Could not save', error.message);
-      return;
+      if (error) {
+        showAlert('Could not save', error.message);
+        return;
+      }
+
+      const reminderUpdated = formData.notificationsEnabled
+        ? await scheduleDailyReminder(time.reminderHour, time.reminderMinute, time.reminderPeriod)
+        : await cancelDailyReminder();
+
+      if (!reminderUpdated) {
+        showAlert(
+          'Profile saved',
+          Platform.OS === 'web'
+            ? 'Your settings are saved. Daily reminders are available in the iOS and Android apps.'
+            : 'Your settings are saved, but the reminder could not be scheduled. Allow notifications for Memory Lane in your device settings and try again.'
+        );
+        return;
+      }
+
+      showAlert('Profile saved', 'Your profile and reminder preferences have been updated.');
+    } catch (error) {
+      showAlert('Could not save', error instanceof Error ? error.message : 'An unexpected error occurred.');
+    } finally {
+      setIsSaving(false);
     }
-    showAlert('Profile saved', 'Your profile and reminder preferences have been updated.');
   }
 
   if (authLoading) {
