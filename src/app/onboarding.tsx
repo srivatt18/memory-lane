@@ -52,19 +52,20 @@ export default function OnboardingScreen() {
   const [emailTouched, setEmailTouched] = useState(false);
   const [passwordTouched, setPasswordTouched] = useState(false);
   const [step2Attempted, setStep2Attempted] = useState(false);
+  const [notificationChoice, setNotificationChoice] = useState<boolean | null>(null);
 
   // Form state
   const [formData, setFormData] = useState<OnboardingData>({
     fullName: '',
     email: '',
     password: '',
-    ageRange: '50 - 70',
-    cognitiveWellnessRating: 5,
-    stressRating: 7,
-    responsibilityRating: 8,
-    audioGenres: ['Classical Music', 'Nature Sounds'],
-    brainGames: ['Sudoku', 'Crossword'],
-    notificationsEnabled: true,
+    ageRange: '',
+    cognitiveWellnessRating: 0,
+    stressRating: 0,
+    responsibilityRating: 0,
+    audioGenres: [],
+    brainGames: [],
+    notificationsEnabled: false,
     reminderHour: '08',
     reminderMinute: '40',
     reminderPeriod: 'PM',
@@ -128,7 +129,7 @@ export default function OnboardingScreen() {
     }
 
     if (step === 9) {
-      if (!formData.notificationsEnabled) {
+      if (notificationChoice !== true) {
         setStep(11);
         return;
       }
@@ -464,23 +465,26 @@ export default function OnboardingScreen() {
               </View>
             )}
 
-            {/* Step 9 (Onboarding 10): Notifications */}
+            {/* Step 9 (Onboarding 10): Meditation Notifications */}
             {step === 9 && (
               <View style={styles.stepContainer}>
-                <Text style={styles.stepPrompt}>Would you like to receive notifications?</Text>
+                <Text style={styles.stepPrompt}>Would you like to receive meditation notifications?</Text>
                 <View style={styles.binaryChoiceContainer}>
                   <TouchableOpacity
                     style={[
                       styles.binaryChoicePill,
-                      formData.notificationsEnabled && styles.selectedBinaryChoicePill,
+                      notificationChoice === true && styles.selectedBinaryChoicePill,
                     ]}
-                    onPress={() => setFormData((p) => ({ ...p, notificationsEnabled: true }))}
+                    onPress={() => {
+                      setNotificationChoice(true);
+                      setFormData((p) => ({ ...p, notificationsEnabled: true }));
+                    }}
                     activeOpacity={0.8}
                   >
                     <Text
                       style={[
                         styles.binaryChoiceText,
-                        formData.notificationsEnabled && styles.selectedBinaryChoiceText,
+                        notificationChoice === true && styles.selectedBinaryChoiceText,
                       ]}
                     >
                       Yes
@@ -490,15 +494,18 @@ export default function OnboardingScreen() {
                   <TouchableOpacity
                     style={[
                       styles.binaryChoicePill,
-                      !formData.notificationsEnabled && styles.selectedBinaryChoicePill,
+                      notificationChoice === false && styles.selectedBinaryChoicePill,
                     ]}
-                    onPress={() => setFormData((p) => ({ ...p, notificationsEnabled: false }))}
+                    onPress={() => {
+                      setNotificationChoice(false);
+                      setFormData((p) => ({ ...p, notificationsEnabled: false }));
+                    }}
                     activeOpacity={0.8}
                   >
                     <Text
                       style={[
                         styles.binaryChoiceText,
-                        !formData.notificationsEnabled && styles.selectedBinaryChoiceText,
+                        notificationChoice === false && styles.selectedBinaryChoiceText,
                       ]}
                     >
                       No
@@ -511,7 +518,7 @@ export default function OnboardingScreen() {
             {/* Step 10 (Onboarding 11): Reminder Time */}
             {step === 10 && (
               <View style={styles.stepContainer}>
-                <Text style={styles.stepPrompt}>Set a time for your reminder</Text>
+                <Text style={styles.stepPrompt}>Set a time for your meditation notification</Text>
                 <View style={styles.timePickerContainer}>
                   {/* Hour */}
                   <TextInput
@@ -586,7 +593,7 @@ export default function OnboardingScreen() {
                       : 'None selected'}
                   </Text>
                   <Text style={styles.summaryItem}>
-                    <Text style={styles.boldLabel}>Daily Reminder: </Text>
+                    <Text style={styles.boldLabel}>Meditation Notification: </Text>
                     {formData.notificationsEnabled
                       ? `${formData.reminderHour}:${formData.reminderMinute} ${formData.reminderPeriod}`
                       : 'Disabled'}

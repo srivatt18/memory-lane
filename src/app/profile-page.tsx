@@ -59,7 +59,7 @@ export default function MusicSelectionScreen() {
         </View>
         {/*TODO: Add fields for other parts of profile to update */}
         <View style={styles.container}>
-          <Text style={styles.prompt}>Would you like to receive notifications?</Text>
+          <Text style={styles.prompt}>Would you like to receive meditation notifications?</Text>
           <Switch
             trackColor={{ false: '#767577', true: '#0e59db' }}
             thumbColor='#eef0ed'
@@ -71,7 +71,7 @@ export default function MusicSelectionScreen() {
 
         {formData.notificationsEnabled &&
         <View>
-          <Text style={styles.prompt}>Set a time for your reminder</Text>
+          <Text style={styles.prompt}>Set a time for your meditation notification</Text>
           <View style={styles.timePickerContainer}>
             {/* Hour */}
             <TextInput

@@ -47,7 +47,7 @@ export async function scheduleDailyReminder(
 
     if (Platform.OS === 'android') {
       await Notifications.setNotificationChannelAsync('daily-reminder', {
-        name: 'Daily Reminder',
+        name: 'Meditation Notification',
         importance: Notifications.AndroidImportance.HIGH,
       });
     }
@@ -56,9 +56,9 @@ export async function scheduleDailyReminder(
 
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: 'Memory Lane',
+        title: 'Meditation Notification',
         body: 'You’ve done great work today, take a moment to recharge your brain!',
-        data: { url: '/home' },
+        data: { url: '/music-selection' },
         sound: true,
       },
       trigger: {
