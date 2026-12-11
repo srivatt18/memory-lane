@@ -149,17 +149,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    transform: [{ translateY: 10 }],
   },
   backArrow: {
-    fontSize: 28,
+    fontSize: 36,
     color: '#34452C',
-    lineHeight: 30,
+    lineHeight: 39,
     fontWeight: '300',
+    includeFontPadding: false,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: 23,
+    lineHeight: 28,
     fontWeight: '600',
     color: '#34452C',
+    includeFontPadding: false,
   },
   formContainer: {
     flex: 1,
@@ -228,4 +232,3 @@ const styles = StyleSheet.create({
     textDecorationLine: 'underline',
   },
 });
-

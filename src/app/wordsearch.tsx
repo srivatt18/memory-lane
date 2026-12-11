@@ -10,6 +10,7 @@ import {
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { OnboardingBackground } from '@/components/OnboardingBackground';
+import BottomNav from './bottomNav';
 import { generateWordSearch, WordSearchGrid } from '@/lib/wordsearch';
 
 type CellPos = { row: number; col: number };
@@ -192,6 +193,7 @@ export default function WordSearchScreen() {
           )}
         </ScrollView>
       </SafeAreaView>
+      <BottomNav currentTab="games" />
     </OnboardingBackground>
   );
 }
@@ -217,17 +219,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    transform: [{ translateY: 10 }],
   },
   backArrow: {
-    fontSize: 28,
+    fontSize: 36,
     color: '#34452C',
-    lineHeight: 30,
+    lineHeight: 39,
     fontWeight: '300',
+    includeFontPadding: false,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: 23,
+    lineHeight: 28,
     fontWeight: '600',
     color: '#34452C',
+    includeFontPadding: false,
   },
   centerBox: {
     alignItems: 'center',

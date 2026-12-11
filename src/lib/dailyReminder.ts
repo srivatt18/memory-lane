@@ -66,7 +66,7 @@ export async function scheduleDailyReminder(
     await Notifications.scheduleNotificationAsync({
       content: {
         title: DAILY_REMINDER_TITLE,
-        body: 'You’ve done great work today, take a moment to recharge your brain!',
+        body: 'You’ve done great work today, take a moment to relax your brain with meditation!',
         data: { url: '/music-selection', type: DAILY_REMINDER_TYPE },
         sound: true,
       },
@@ -80,7 +80,7 @@ export async function scheduleDailyReminder(
 
     return true;
   } catch (error) {
-    console.error('Failed to schedule daily reminder:', error);
+    console.error('Failed to schedule daily meditation reminder:', error);
     return false;
   }
 }
@@ -92,7 +92,7 @@ export async function cancelDailyReminder(): Promise<boolean> {
     await clearDailyReminders();
     return true;
   } catch (error) {
-    console.error('Failed to cancel daily reminder:', error);
+    console.error('Failed to cancel daily meditation reminder:', error);
     return false;
   }
 }

@@ -13,6 +13,7 @@ import {
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { OnboardingBackground } from '@/components/OnboardingBackground';
+import BottomNav from './bottomNav';
 import {
   analyzeCrossword,
   CrosswordClue,
@@ -618,6 +619,7 @@ export default function CrosswordScreen() {
           )}
         </ScrollView>
       </SafeAreaView>
+      <BottomNav currentTab="games" />
     </OnboardingBackground>
   );
 }
@@ -634,25 +636,32 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
+    width: '100%',
+    maxWidth: 340,
+    alignSelf: 'center',
+    paddingTop: 10,
+    paddingBottom: 10,
     marginBottom: 12,
   },
   backButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 6,
-    paddingRight: 12,
+    gap: 8,
+    transform: [{ translateY: 10 }],
   },
   backArrow: {
-    fontSize: 34,
-    lineHeight: 34,
-    color: '#2D3B24',
-    marginRight: 4,
+    fontSize: 36,
+    lineHeight: 39,
+    color: '#34452C',
     fontWeight: '300',
+    includeFontPadding: false,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: 23,
+    lineHeight: 28,
     fontWeight: '600',
     color: '#34452C',
+    includeFontPadding: false,
   },
   difficultyRow: {
     flexDirection: 'row',

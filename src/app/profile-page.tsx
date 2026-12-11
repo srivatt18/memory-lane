@@ -17,6 +17,7 @@ import BottomNav from './bottomNav';
 import { useAuth } from '@/context/AuthContext';
 import { UserProfile } from '@/types/auth';
 import { cancelDailyReminder, scheduleDailyReminder } from '@/lib/dailyReminder';
+import { formatReminderTime, parseReminderTime } from '@/lib/reminderTime';
 
 const AGE_RANGES = ['Under 30', '30 - 49', '50 - 70', '70+', 'Prefer not to say'];
 const AUDIO_GENRES = ['Classical Music', 'Ambient Noise', 'Ocean Waves', 'Lo-Fi Music', 'Binaural Beats', 'Nature Sounds'];
@@ -67,6 +68,9 @@ export default function ProfilePage() {
   const { profile, updateProfile, isLoading: authLoading } = useAuth();
   const [formData, setFormData] = useState<UserProfile>({});
   const [isSaving, setIsSaving] = useState(false);
+  const [reminderTimeSelection, setReminderTimeSelection] = useState<
+    { start: number; end: number } | undefined
+  >();
 
   useEffect(() => {
     if (!profile) return;
@@ -150,13 +154,13 @@ export default function ProfilePage() {
         showAlert(
           'Profile saved',
           Platform.OS === 'web'
-            ? 'Your settings are saved. Daily reminders are available in the iOS and Android apps.'
-            : 'Your settings are saved, but the reminder could not be scheduled. Allow notifications for Memory Lane in your device settings and try again.'
+            ? 'Your settings are saved. Daily meditation reminders are available in the iOS and Android apps.'
+            : 'Your settings are saved, but the meditation reminder could not be scheduled. Allow notifications for Memory Lane in your device settings and try again.'
         );
         return;
       }
 
-      showAlert('Profile saved', 'Your profile and reminder preferences have been updated.');
+      showAlert('Profile saved', 'Your profile and meditation reminder preferences have been updated.');
     } catch (error) {
       showAlert('Could not save', error instanceof Error ? error.message : 'An unexpected error occurred.');
     } finally {
@@ -240,7 +244,7 @@ export default function ProfilePage() {
 
         <View style={styles.section}>
           <View style={styles.notificationRow}>
-            <Text style={styles.sectionTitle}>Daily reminders</Text>
+            <Text style={styles.sectionTitle}>Daily Meditation Reminders</Text>
             <Switch
               trackColor={{ false: '#767577', true: '#0e59db' }}
               thumbColor="#eef0ed"
@@ -252,21 +256,19 @@ export default function ProfilePage() {
             <View style={styles.timePickerContainer}>
               <TextInput
                 style={styles.timeInput}
-                value={formData.reminderHour || '08'}
-                onChangeText={(reminderHour) => setFormData((current) => ({ ...current, reminderHour: reminderHour.replace(/\D/g, '').slice(0, 2) }))}
+                value={formatReminderTime(formData.reminderHour ?? '08', formData.reminderMinute ?? '00')}
+                selection={reminderTimeSelection}
+                selectTextOnFocus
+                onChangeText={(value) => {
+                  setFormData((current) => ({
+                    ...current,
+                    ...parseReminderTime(value),
+                  }));
+                  setReminderTimeSelection({ start: 5, end: 5 });
+                }}
+                onBlur={() => setReminderTimeSelection(undefined)}
                 keyboardType="number-pad"
-                maxLength={2}
-                placeholder="08"
-                placeholderTextColor="#99A294"
-              />
-              <Text style={styles.colonSeparator}>:</Text>
-              <TextInput
-                style={styles.timeInput}
-                value={formData.reminderMinute || '00'}
-                onChangeText={(reminderMinute) => setFormData((current) => ({ ...current, reminderMinute: reminderMinute.replace(/\D/g, '').slice(0, 2) }))}
-                keyboardType="number-pad"
-                maxLength={2}
-                placeholder="00"
+                placeholder="08:00"
                 placeholderTextColor="#99A294"
               />
               <TouchableOpacity
@@ -327,8 +329,7 @@ const styles = StyleSheet.create({
   selectedPillText: { color: '#FFFFFF' },
   notificationRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   timePickerContainer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginTop: 8 },
-  timeInput: { width: 66, height: 48, borderRadius: 24, backgroundColor: '#FFFFFF', textAlign: 'center', fontSize: 17, fontWeight: '600', color: '#314128', borderWidth: 1, borderColor: '#DFE5D8' },
-  colonSeparator: { fontSize: 22, fontWeight: '700', color: '#314128' },
+  timeInput: { width: 100, height: 48, borderRadius: 24, backgroundColor: '#FFFFFF', textAlign: 'center', fontSize: 17, fontWeight: '600', color: '#314128', borderWidth: 1, borderColor: '#DFE5D8' },
   periodPill: { width: 66, height: 48, borderRadius: 24, backgroundColor: '#87A46E', justifyContent: 'center', alignItems: 'center' },
   periodText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
   summaryText: { textAlign: 'center', marginTop: 14, color: '#5D6A54', fontSize: 15, fontWeight: '600' },

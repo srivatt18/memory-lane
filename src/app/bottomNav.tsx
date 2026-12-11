@@ -42,28 +42,6 @@ export default function BottomNav({ currentTab }: BottomNavProps = {}) {
         style={styles.navItem}
         activeOpacity={0.7}
         onPress={() => {
-          router.push('/games');
-        }}
-      >
-        <MaterialCommunityIcons
-          name="brain"
-          size={28}
-          color={activeTab === 'games' ? '#748DA6' : '#2D3B24'}
-        />
-        <Text
-          style={[
-            styles.navLabel,
-            activeTab === 'games' && styles.navLabelActive,
-          ]}
-        >
-          Games
-        </Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity
-        style={styles.navItem}
-        activeOpacity={0.7}
-        onPress={() => {
           router.push('/home');
         }}
       >
@@ -79,6 +57,28 @@ export default function BottomNav({ currentTab }: BottomNavProps = {}) {
           ]}
         >
           Home
+        </Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.navItem}
+        activeOpacity={0.7}
+        onPress={() => {
+          router.push('/games');
+        }}
+      >
+        <MaterialCommunityIcons
+          name="brain"
+          size={28}
+          color={activeTab === 'games' ? '#748DA6' : '#2D3B24'}
+        />
+        <Text
+          style={[
+            styles.navLabel,
+            activeTab === 'games' && styles.navLabelActive,
+          ]}
+        >
+          Games
         </Text>
       </TouchableOpacity>
 
@@ -170,4 +170,3 @@ const styles = StyleSheet.create({
     color: '#2D3B24',
   },
 });
-

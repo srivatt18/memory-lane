@@ -16,8 +16,13 @@ export default function MusicSelectionScreen() {
 
   return (
     <View style={styles.screen}>
-      <TouchableOpacity onPress={() => router.push('/music-selection')} style={styles.backButton} activeOpacity={0.7}>
-          <Text style={styles.backArrow}>‹ Audio Selection</Text>
+      <TouchableOpacity
+        onPress={() => router.push('/music-selection')}
+        style={[styles.backButton, { marginTop: Math.max(insets.top, 10) + 10 }]}
+        activeOpacity={0.7}
+      >
+        <Text style={styles.backArrow}>‹</Text>
+        <Text style={styles.headerTitle}>Audio Selection</Text>
       </TouchableOpacity>
       <ScrollView
         style={styles.scrollView}
@@ -98,14 +103,28 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   backButton: {
-    paddingTop: '100',
-    paddingLeft: '20'
+    width: '100%',
+    maxWidth: 340,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingTop: 10,
+    transform: [{ translateY: 10 }],
   },
   backArrow: {
-    fontSize: 20,
+    fontSize: 36,
     color: '#34452C',
-    lineHeight: 30,
-    fontWeight: '500',
+    lineHeight: 39,
+    fontWeight: '300',
+    includeFontPadding: false,
+  },
+  headerTitle: {
+    fontSize: 23,
+    lineHeight: 28,
+    fontWeight: '600',
+    color: '#34452C',
+    includeFontPadding: false,
   },
   titleContainer: {
     flex: 1,

@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { OnboardingBackground } from '@/components/OnboardingBackground';
+import BottomNav from '@/app/bottomNav';
 
 interface GameIntroProps {
   title: string;
@@ -41,6 +42,7 @@ export function GameIntro({ title, instructions, onPlay, onBack }: GameIntroProp
           </View>
         </ScrollView>
       </SafeAreaView>
+      <BottomNav currentTab="games" />
     </OnboardingBackground>
   );
 }
@@ -66,17 +68,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    transform: [{ translateY: 10 }],
   },
   backArrow: {
-    fontSize: 28,
+    fontSize: 36,
     color: '#34452C',
-    lineHeight: 30,
+    lineHeight: 39,
     fontWeight: '300',
+    includeFontPadding: false,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: 23,
+    lineHeight: 28,
     fontWeight: '600',
     color: '#34452C',
+    includeFontPadding: false,
   },
   gameTitle: {
     fontSize: 32,

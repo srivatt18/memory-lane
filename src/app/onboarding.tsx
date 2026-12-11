@@ -17,6 +17,7 @@ import { OnboardingBackground } from '@/components/OnboardingBackground';
 import { useAuth } from '@/context/AuthContext';
 import { OnboardingData } from '@/types/auth';
 import { scheduleDailyReminder, cancelDailyReminder } from '@/lib/dailyReminder';
+import { formatReminderTime, parseReminderTime } from '@/lib/reminderTime';
 
 const AUDIO_GENRES = [
   'Classical Music',
@@ -53,6 +54,9 @@ export default function OnboardingScreen() {
   const [passwordTouched, setPasswordTouched] = useState(false);
   const [step2Attempted, setStep2Attempted] = useState(false);
   const [notificationChoice, setNotificationChoice] = useState<boolean | null>(null);
+  const [reminderTimeSelection, setReminderTimeSelection] = useState<
+    { start: number; end: number } | undefined
+  >();
 
   // Form state
   const [formData, setFormData] = useState<OnboardingData>({
@@ -520,29 +524,21 @@ export default function OnboardingScreen() {
               <View style={styles.stepContainer}>
                 <Text style={styles.stepPrompt}>Set a time for your meditation notification</Text>
                 <View style={styles.timePickerContainer}>
-                  {/* Hour */}
                   <TextInput
                     style={styles.timePillInput}
-                    value={formData.reminderHour}
-                    onChangeText={(val) =>
-                      setFormData((p) => ({ ...p, reminderHour: val.slice(0, 2) }))
-                    }
+                    value={formatReminderTime(formData.reminderHour, formData.reminderMinute)}
+                    selection={reminderTimeSelection}
+                    selectTextOnFocus
+                    onChangeText={(value) => {
+                      setFormData((current) => ({
+                        ...current,
+                        ...parseReminderTime(value),
+                      }));
+                      setReminderTimeSelection({ start: 5, end: 5 });
+                    }}
+                    onBlur={() => setReminderTimeSelection(undefined)}
                     keyboardType="number-pad"
-                    maxLength={2}
-                    placeholder="08"
-                    placeholderTextColor="#99A294"
-                  />
-                  <Text style={styles.colonSeparator}>:</Text>
-                  {/* Minute */}
-                  <TextInput
-                    style={styles.timePillInput}
-                    value={formData.reminderMinute}
-                    onChangeText={(val) =>
-                      setFormData((p) => ({ ...p, reminderMinute: val.slice(0, 2) }))
-                    }
-                    keyboardType="number-pad"
-                    maxLength={2}
-                    placeholder="40"
+                    placeholder="08:40"
                     placeholderTextColor="#99A294"
                   />
                   {/* AM / PM Toggle */}
@@ -655,17 +651,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    transform: [{ translateY: 10 }],
   },
   backArrow: {
-    fontSize: 28,
+    fontSize: 36,
     color: '#34452C',
-    lineHeight: 30,
+    lineHeight: 39,
     fontWeight: '300',
+    includeFontPadding: false,
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: 23,
+    lineHeight: 28,
     fontWeight: '600',
     color: '#34452C',
+    includeFontPadding: false,
   },
   stepIndicator: {
     fontSize: 16,
@@ -881,7 +881,7 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   timePillInput: {
-    width: 66,
+    width: 100,
     height: 48,
     borderRadius: 24,
     backgroundColor: '#FFFFFF',
@@ -896,11 +896,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.06,
     shadowRadius: 2,
     elevation: 1,
-  },
-  colonSeparator: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: '#314128',
   },
   periodPill: {
     width: 66,
@@ -1000,4 +995,3 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
 });
-

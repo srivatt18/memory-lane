@@ -12,8 +12,10 @@ import BreathingCircleComponent from './BreathingCircleComponent';
 import { useAudioPlayer } from 'expo-audio';
 import { useLocalSearchParams, router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function MeditationSessionScreen() {
+  const insets = useSafeAreaInsets();
 
   const musicMapping: Record<string, any> = {
     Ambient: require('../../assets/meditation-music/Ambient.mp4'),
@@ -56,12 +58,13 @@ export default function MeditationSessionScreen() {
             bounces={false}
             showsVerticalScrollIndicator={false}
         >
-          <TouchableOpacity 
+          <TouchableOpacity
             onPress={() => {
               router.back()}} 
-            style={styles.backButton} 
+            style={[styles.backButton, { marginTop: Math.max(insets.top, 10) + 10 }]}
             activeOpacity={0.7}>
-           <Text style={styles.backArrow}>‹ Start Screen</Text>
+           <Text style={styles.backArrow}>‹</Text>
+           <Text style={styles.headerTitle}>Start Screen</Text>
           </TouchableOpacity>
             <BreathingCircleComponent />
             <TouchableOpacity 
@@ -95,14 +98,28 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   backButton: {
-    paddingTop: '100',
-    paddingLeft: '20'
+    width: '100%',
+    maxWidth: 340,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingTop: 10,
+    transform: [{ translateY: 10 }],
   },
   backArrow: {
-    fontSize: 20,
+    fontSize: 36,
     color: '#34452C',
-    lineHeight: 30,
-    fontWeight: '500',
+    lineHeight: 39,
+    fontWeight: '300',
+    includeFontPadding: false,
+  },
+  headerTitle: {
+    fontSize: 23,
+    lineHeight: 28,
+    fontWeight: '600',
+    color: '#34452C',
+    includeFontPadding: false,
   },
   stopBtn: {
     height: 90,
