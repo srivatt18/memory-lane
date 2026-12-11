@@ -53,6 +53,8 @@ export default function OnboardingScreen() {
   const [emailTouched, setEmailTouched] = useState(false);
   const [passwordTouched, setPasswordTouched] = useState(false);
   const [step2Attempted, setStep2Attempted] = useState(false);
+  const [isEditingEmail, setIsEditingEmail] = useState(false);
+  const [finalEmailAttempted, setFinalEmailAttempted] = useState(false);
   const [notificationChoice, setNotificationChoice] = useState<boolean | null>(null);
   const [reminderTimeSelection, setReminderTimeSelection] = useState<
     { start: number; end: number } | undefined
@@ -109,6 +111,7 @@ export default function OnboardingScreen() {
     : null;
 
   const showEmailError = (emailTouched || step2Attempted) && emailError !== null;
+  const showFinalEmailError = finalEmailAttempted && emailError !== null;
   const showPasswordError =
     (passwordTouched || step2Attempted || formData.password.length > 0) &&
     passwordError !== null;
@@ -145,6 +148,11 @@ export default function OnboardingScreen() {
     }
 
     if (step === 11) {
+      setFinalEmailAttempted(true);
+      if (emailError) {
+        setIsEditingEmail(true);
+        return;
+      }
       submitRegistration();
       return;
     }
@@ -568,10 +576,36 @@ export default function OnboardingScreen() {
                     <Text style={styles.boldLabel}>Name: </Text>
                     {formData.fullName}
                   </Text>
-                  <Text style={styles.summaryItem}>
-                    <Text style={styles.boldLabel}>Email: </Text>
-                    {formData.email}
-                  </Text>
+                  <View style={styles.summaryEmailHeader}>
+                    <Text style={styles.summaryItem}>
+                      <Text style={styles.boldLabel}>Email</Text>
+                    </Text>
+                    <TouchableOpacity
+                      onPress={() => setIsEditingEmail((editing) => !editing)}
+                      activeOpacity={0.7}
+                    >
+                      <Text style={styles.editEmailButton}>
+                        {isEditingEmail ? 'Done' : 'Edit Email'}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                  {isEditingEmail ? (
+                    <TextInput
+                      style={[styles.pillInput, showFinalEmailError && styles.pillInputError]}
+                      placeholder="name@example.com"
+                      placeholderTextColor="#99A294"
+                      value={formData.email}
+                      onChangeText={(email) => setFormData((current) => ({ ...current, email }))}
+                      autoCapitalize="none"
+                      keyboardType="email-address"
+                      autoFocus
+                    />
+                  ) : (
+                    <Text style={styles.summaryEmail}>{formData.email}</Text>
+                  )}
+                  {showFinalEmailError && (
+                    <Text style={styles.inlineErrorText}>{emailError}</Text>
+                  )}
                   <Text style={styles.summaryItem}>
                     <Text style={styles.boldLabel}>Age Range: </Text>
                     {formData.ageRange || 'Skipped'}
@@ -610,7 +644,7 @@ export default function OnboardingScreen() {
                   <ActivityIndicator color="#FFFFFF" />
                 ) : (
                   <Text style={styles.nextButtonText}>
-                    {step === 10 ? 'Continue' : step === 11 ? 'Get Started' : 'Next'}
+                    {step === 10 ? 'Continue' : step === 11 ? 'Confirm' : 'Next'}
                   </Text>
                 )}
               </TouchableOpacity>
@@ -938,6 +972,23 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#425338',
     lineHeight: 23,
+  },
+  summaryEmailHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  summaryEmail: {
+    fontSize: 16,
+    color: '#425338',
+    lineHeight: 23,
+  },
+  editEmailButton: {
+    color: '#536D45',
+    fontSize: 15,
+    fontWeight: '700',
+    paddingHorizontal: 8,
+    paddingVertical: 6,
   },
   boldLabel: {
     fontWeight: '600',
